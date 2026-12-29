@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "syncedAt": "2026-12-29T12:20:00+08:00",
+  "source": {
+    "platform": "GameKee 极乐事件簿福利中心",
+    "profileUrl": "https://www.gamekee.com/mad/tools/welfare"
+  },
+  "codes": [
+    {
+      "code": "GRANDDECEMBER",
+      "rewards": "信用点x500000、礼物自选箱x10、普通召唤券x10",
+      "publishedAt": "2026-12-03T00:00:00+08:00",
+      "expiresAt": "2026-12-31T14:59:00.000Z"
+    },
+    {
+      "code": "1225WITHMAD",
+      "rewards": "能量维他命 ×200、礼物自选箱 ×3",
+      "publishedAt": "2026-12-24T00:00:00+08:00",
+      "expiresAt": "2026-12-27T15:00:00.000Z"
+    }
+  ]
+}
