@@ -97,9 +97,7 @@ export function HomeDashboard({ madData, majsoulData, onNavigate }: HomeDashboar
         </div>
       </section>
 
-      <div className="home-corner-mascot">
-        <SumikaMascot variant="corner" />
-      </div>
+      <SumikaMascot variant="corner" />
     </div>
   );
 }
