@@ -141,7 +141,7 @@ export function App() {
           {route === 'mad/codes' ? (
             <RedeemCodesTool
               toolTitle="M.A.D.礼包码"
-              scheduleLabel="每日 10:00 自动检查"
+              scheduleLabel="每日 10:17 自动检查"
               emptyDesc="GameKee 极乐事件簿福利中心更新新兑换码后，自动巡检会将其高亮展示在这里。"
               data={mad.data}
               loading={mad.loading}
@@ -150,7 +150,7 @@ export function App() {
           ) : route === 'majsoul/codes' ? (
             <RedeemCodesTool
               toolTitle="雀魂礼包码"
-              scheduleLabel="每日 10:00 / 16:00 / 22:00 自动检查"
+              scheduleLabel="每日 10:23 / 16:23 / 22:23 自动检查"
               emptyDesc="赛事或官方活动发放新兑换码后，自动巡检会将其高亮展示在这里。"
               data={majsoul.data}
               loading={majsoul.loading}

@@ -2,8 +2,8 @@ name: Sync Majsoul Redeem Codes
 
 on:
   schedule:
-    # Three times daily: 10:00, 16:00, and 22:00 Asia/Shanghai (UTC+8)
-    - cron: '0 2,8,14 * * *'
+    # Three times daily at 10:23, 16:23, and 22:23 Asia/Shanghai (UTC+8), off-peak
+    - cron: '23 2,8,14 * * *'
   workflow_dispatch:
 
 permissions:

@@ -151,7 +151,7 @@ export function RedeemCodesTool({
           <div className="mad-meta-row">
             <span className="mad-meta-item">
               <CalendarClock size={14} />
-              最近同步：{formatDateTime(data.syncedAt)}
+              最近更新：{formatDateTime(data.syncedAt)}
             </span>
             <span className="mad-meta-item">
               <User size={14} />

@@ -2,8 +2,8 @@ name: Sync M.A.D. Welfare Codes
 
 on:
   schedule:
-    # Daily at 10:00 Asia/Shanghai (UTC+8)
-    - cron: '0 2 * * *'
+    # Daily at 10:17 Asia/Shanghai (UTC+8), off-peak to avoid top-of-hour queue
+    - cron: '17 2 * * *'
   workflow_dispatch:
 
 permissions:
