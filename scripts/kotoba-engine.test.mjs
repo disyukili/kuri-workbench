@@ -154,7 +154,38 @@ test('validateHardMode enforces all 7 hint constraints (green, yellow, absent, �
   assert.equal(validateHardMode('いいわけ', [r5]), null);
 });
 
-test('validateHardMode invariant: true solution NEVER fails validation across 1000 random games', () => {
+test('validateHardMode enforces negative hints (absent ◎ / ↕ / ↔ / ○) with exact consistency', () => {
+  // Real screenshot scenario: Solution しらたき; Guess りもこん -> slot0 り(↔), slot1 も(none), slot2 こ(none), slot3 ん(none)
+  // Trying ひらがな puts が (k-row) at slot 2 even though こ had no ↕ -> must be rejected!
+  const row = evaluateGuess('りもこん', 'しらたき');
+  assert.equal(row[0].hint, 'vowel');
+  assert.equal(row[2].hint, null);
+  assert.equal(row[2].closeElsewhere, false);
+  assert.match(validateHardMode('ひらがな', [row]) ?? '', /第 3 位不能与「こ」同行（未出现 ↕）/);
+
+  // Negative ↔: slot 2 こ (o-col) had no ↔, so ろ (o-col) at slot 2 must be rejected
+  assert.match(validateHardMode('ひらろな', [row]) ?? '', /第 3 位不能与「こ」同段（未出现 ↔）/);
+
+  // Negative ◎: slot 2 こ had no ◎, so ご at slot 2 must be rejected
+  assert.match(validateHardMode('ひらごな', [row]) ?? '', /第 3 位不能是「こ」的清浊 \/ 大小变体（未出现 ◎）/);
+
+  // Negative ○: こ had no ○ (absent & closeElsewhere=false), so ご at slot 3 (previous ん has no vowel/row conflict) must be rejected
+  assert.match(validateHardMode('ひらたご', [row]) ?? '', /「こ」的清浊 \/ 大小变体已被排除（未出现 ○）/);
+
+  // Valid logical candidates (including ー at no-hint slot 2) must be accepted
+  assert.equal(validateHardMode('しらたき', [row]), null);
+  assert.equal(validateHardMode('ひらーな', [row]), null);
+
+  // Subtle green-consumed variant case: Solution ごらたき, Guess ごもこん -> slot0 ご is green, slot2 こ has closeElsewhere=false
+  // Keeping ご at slot0 must still be allowed; adding an extra ご at slot3 must be rejected
+  const rowGreen = evaluateGuess('ごもこん', 'ごらたき');
+  assert.equal(rowGreen[0].status, 'correct');
+  assert.equal(rowGreen[2].closeElsewhere, false);
+  assert.equal(validateHardMode('ごらたき', [rowGreen]), null);
+  assert.match(validateHardMode('ごらたご', [rowGreen]) ?? '', /「こ」的清浊 \/ 大小变体已被排除（未出现 ○）/);
+});
+
+test('validateHardMode invariant: true solution NEVER fails validation and accepted guesses match exact consistency across 1000 random games', () => {
   const sampleWords = [
     'あさがお',
     'だいがく',
@@ -190,6 +221,16 @@ test('validateHardMode invariant: true solution NEVER fails validation across 10
     }
     const err = validateHardMode(solution, history);
     assert.equal(err, null, `True solution ${solution} failed hard-mode check: ${err}`);
+
+    // Any candidate accepted by validateHardMode must reproduce exact feedback for every prior row
+    for (const candidate of sampleWords) {
+      if (validateHardMode(candidate, history) === null) {
+        for (const obsRow of history) {
+          const prevWord = obsRow.map((t) => t.char).join('');
+          assert.deepEqual(evaluateGuess(prevWord, candidate), obsRow);
+        }
+      }
+    }
   }
 });
 

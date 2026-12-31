@@ -100,7 +100,7 @@ export function App() {
 
   const mobileTitle =
     route === 'kotoba'
-      ? '言葉で遊ぼう'
+      ? '言葉で遊べ'
       : route === 'mad/codes'
         ? 'M.A.D.礼包码'
         : route === 'majsoul/codes'

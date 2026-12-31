@@ -66,7 +66,7 @@ export function CommandSearch({ open, onClose, onNavigate }: CommandSearchProps)
           <input
             ref={inputRef}
             className="modal-search-input"
-            placeholder="输入工具名称或关键词，例如：言葉で遊ぼう、雀魂、M.A.D."
+            placeholder="输入工具名称或关键词，例如：言葉で遊べ、雀魂、M.A.D."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

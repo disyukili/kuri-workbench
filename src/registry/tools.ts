@@ -10,9 +10,9 @@ export interface ToolDefinition {
 export const TOOL_REGISTRY: ToolDefinition[] = [
   {
     id: 'kotoba',
-    name: '言葉で遊ぼう',
+    name: '言葉で遊べ',
     shortDesc: '无限随机 4 假名日语猜词，支持清浊音与同行同段提示。',
-    keywords: ['kotoba', 'kotobade', 'asobou', '言葉で遊ぼう', '日语', '假名', 'wordle', '猜词'],
+    keywords: ['kotoba', 'kotobade', 'asobe', 'asobou', '言葉で遊べ', '言葉で遊ぼう', '日语', '假名', 'wordle', '猜词'],
     icon: 'kotoba',
   },
   {

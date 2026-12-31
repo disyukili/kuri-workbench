@@ -505,9 +505,9 @@ export function KotobaGameTool() {
         <div className="mad-header-main">
           <div className="mad-eyebrow">
             <span className="eyebrow-diamond" aria-hidden="true" />
-            <span>言葉で遊ぼう</span>
+            <span>言葉で遊べ</span>
           </div>
-          <h1 className="mad-title">言葉で遊ぼう</h1>
+          <h1 className="mad-title">言葉で遊べ</h1>
           <div className="mint-divider mint-divider-compact" aria-hidden="true">
             <span className="mint-pill-dark" />
             <span className="mint-pill-lime" />
@@ -725,7 +725,7 @@ export function KotobaGameTool() {
         >
           <div className="modal-card kotoba-help-modal" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header">
-              <h2 className="panel-title">言葉で遊ぼう · 规则与提示</h2>
+              <h2 className="panel-title">言葉で遊べ · 规则与提示</h2>
               <button
                 type="button"
                 className="icon-btn"
@@ -741,8 +741,8 @@ export function KotobaGameTool() {
                 <code>ー</code>、促音 <code>っ</code>、拗音）组成的日语词，答完即可无限切换下一题。
               </p>
               <p>
-                每次猜测必须满足之前揭示的所有提示（包括 🟩、🟨、⬜ 排除以及{' '}
-                <code>◎</code>、<code>↕</code>、<code>↔</code>、<code>○</code> 符号）。
+                每次猜测必须完全符合之前揭示的<strong>所有正反提示</strong>（包括 🟩、🟨、⬜ 排除，以及{' '}
+                <code>◎</code>、<code>↕</code>、<code>↔</code>、<code>○</code> 的出现与未出现排除）。
               </p>
               <ul className="kotoba-help-list">
                 <li>

@@ -217,6 +217,40 @@ export function validateHardMode(
     }
   }
 
+  // 5. Exact negative-hint & full consistency check:
+  // If `guess` were the secret answer, re-evaluating every prior guess against `guess`
+  // must reproduce the exact same statuses, positional hints, and closeElsewhere flags.
+  for (let r = 0; r < previousGuesses.length; r += 1) {
+    const observedRow = previousGuesses[r];
+    const prevWord = observedRow.map((t) => t.char).join('');
+    const simulatedRow = evaluateGuess(prevWord, guess);
+
+    for (let i = 0; i < WORD_LENGTH; i += 1) {
+      const obs = observedRow[i];
+      const sim = simulatedRow[i];
+
+      if (obs.hint !== sim.hint) {
+        if (obs.hint !== 'close' && sim.hint === 'close') {
+          return `第 ${i + 1} 位不能是「${obs.char}」的清浊 / 大小变体（未出现 ◎）`;
+        }
+        if (obs.hint !== 'consonant' && sim.hint === 'consonant') {
+          return `第 ${i + 1} 位不能与「${obs.char}」同行（未出现 ↕）`;
+        }
+        if (obs.hint !== 'vowel' && sim.hint === 'vowel') {
+          return `第 ${i + 1} 位不能与「${obs.char}」同段（未出现 ↔）`;
+        }
+      }
+
+      if (!obs.closeElsewhere && sim.closeElsewhere) {
+        return `「${obs.char}」的清浊 / 大小变体已被排除（未出现 ○）`;
+      }
+
+      if (obs.status !== sim.status || obs.hint !== sim.hint || obs.closeElsewhere !== sim.closeElsewhere) {
+        return `与第 ${r + 1} 次猜测第 ${i + 1} 位「${obs.char}」的提示矛盾`;
+      }
+    }
+  }
+
   return null;
 }
 
