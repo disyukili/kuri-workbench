@@ -790,8 +790,8 @@ export function KotobaGameTool() {
                 <code>ん</code>），或直接点击下方全假名键盘。
               </p>
               <p className="kotoba-help-credit">
-                词库基于 JMdict (EDRDG, CC-BY-SA 4.0) 离线构建，共收录 {answers.length} 个常用出题词与{' '}
-                {validSet.size} 个合法校验词。
+                词库基于 JMdict (EDRDG, CC-BY-SA 4.0) 与 JLPT N5–N1 常用词表离线精选，共收录{' '}
+                {answers.length} 个常用出题词与 {validSet.size} 个合法校验词。
               </p>
             </div>
           </div>

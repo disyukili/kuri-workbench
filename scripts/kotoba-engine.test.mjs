@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -5,8 +8,12 @@ import {
   buildKeyboardStatuses,
   MAX_ATTEMPTS,
   validateHardMode,
+  WORD_LENGTH,
 } from '../src/tools/kotoba/engine.ts';
+import { isPlayableKana } from '../src/tools/kotoba/kana.ts';
 import { feedRomajiKey, parseDirectInputToKana } from '../src/tools/kotoba/romaji.ts';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test('evaluateGuess handles exact, present, absent, and duplicate kana multiplicity', () => {
   // Solution: あさがお (あ, さ, が, お)
@@ -183,5 +190,46 @@ test('validateHardMode invariant: true solution NEVER fails validation across 10
     }
     const err = validateHardMode(solution, history);
     assert.equal(err, null, `True solution ${solution} failed hard-mode check: ${err}`);
+  }
+});
+
+test('dictionary.json satisfies curated answer-pool, homophone priority, and valid-guess invariants', () => {
+  const dictPath = path.resolve(__dirname, '../public/data/kotoba/dictionary.json');
+  const dict = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
+
+  assert.equal(dict.answers.length, dict.answerCount);
+  assert.ok(dict.answers.length >= 2500 && dict.answers.length <= 3500, `Unexpected answer count: ${dict.answers.length}`);
+  assert.equal(dict.extraValid.length % WORD_LENGTH, 0);
+
+  const answerMap = new Map();
+  for (const [reading, display, gloss] of dict.answers) {
+    const chars = Array.from(reading);
+    assert.equal(chars.length, WORD_LENGTH, `Invalid length for ${reading}`);
+    assert.ok(chars.every(isPlayableKana), `Unplayable kana in ${reading}`);
+    assert.ok(display && gloss, `Missing display/gloss for ${reading}`);
+    assert.equal(answerMap.has(reading), false, `Duplicate answer reading: ${reading}`);
+    answerMap.set(reading, { display, gloss });
+  }
+
+  const validSet = new Set(answerMap.keys());
+  for (let i = 0; i < dict.extraValid.length; i += WORD_LENGTH) {
+    validSet.add(dict.extraValid.slice(i, i + WORD_LENGTH));
+  }
+  assert.equal(validSet.size, dict.totalValidCount);
+  assert.ok(validSet.size >= 38000);
+
+  // Homophone priority check: せんせい must show 先生 (not 先制)
+  assert.equal(answerMap.get('せんせい')?.display, '先生');
+  assert.equal(answerMap.get('しょうち')?.display, '承知');
+
+  // Everyday core & loanwords present in answer pool
+  for (const commonWord of ['がっこう', 'ともだち', 'らーめん', 'からおけ', 'すーぱー', 'こんびに', 'ぱそこん', 'あいさつ', 'ゆっくり', 'びっくり']) {
+    assert.ok(answerMap.has(commonWord), `Expected everyday word in answers: ${commonWord}`);
+  }
+
+  // Obscure newspaper words & place names removed from answer pool, kept in valid guesses
+  for (const excluded of ['しょうし', 'ちゃくし', 'りしょく', 'そういん', 'ながさき', 'ひろしま', 'あめりか', 'ふらんす']) {
+    assert.equal(answerMap.has(excluded), false, `Should not be in answers: ${excluded}`);
+    assert.equal(validSet.has(excluded), true, `Should remain a valid guess: ${excluded}`);
   }
 });
