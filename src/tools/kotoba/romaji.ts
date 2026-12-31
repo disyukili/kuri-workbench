@@ -1,3 +1,5 @@
+import { isPlayableKana, katakanaToHiragana } from './kana.ts';
+
 /**
  * Lightweight Romaji -> Hiragana live converter so PC users can play smoothly
  * without installing a system Japanese IME.
@@ -259,4 +261,54 @@ export function feedRomajiKey(currentBuffer: string, rawKey: string): RomajiStep
   }
 
   return { emitted, buffer: '' };
+}
+
+export interface ParsedDirectInput {
+  kana: string[];
+  romajiTail: string;
+}
+
+/**
+ * Parse free-form text from a native mobile/desktop IME input box (Hiragana,
+ * Katakana, Romaji, or mixed) into at most `maxLength` playable kana plus any
+ * pending incomplete Romaji suffix.
+ */
+export function parseDirectInputToKana(
+  rawText: string,
+  maxLength = 4,
+): ParsedDirectInput {
+  const normalized = katakanaToHiragana(rawText);
+  const kana: string[] = [];
+  let romajiBuf = '';
+
+  for (const ch of Array.from(normalized)) {
+    if (kana.length >= maxLength) break;
+
+    if (isPlayableKana(ch)) {
+      if (romajiBuf === 'n') {
+        kana.push('ん');
+        romajiBuf = '';
+        if (kana.length >= maxLength) break;
+      } else {
+        romajiBuf = '';
+      }
+      kana.push(ch);
+      continue;
+    }
+
+    if (/^[a-zA-Z'-]$/.test(ch)) {
+      const step = feedRomajiKey(romajiBuf, ch);
+      if (step.emitted) {
+        for (const emittedChar of Array.from(step.emitted)) {
+          if (kana.length >= maxLength) break;
+          if (isPlayableKana(emittedChar)) {
+            kana.push(emittedChar);
+          }
+        }
+      }
+      romajiBuf = kana.length >= maxLength ? '' : step.buffer;
+    }
+  }
+
+  return { kana, romajiTail: kana.length >= maxLength ? '' : romajiBuf };
 }

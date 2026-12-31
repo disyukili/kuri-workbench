@@ -6,7 +6,7 @@ import {
   MAX_ATTEMPTS,
   validateHardMode,
 } from '../src/tools/kotoba/engine.ts';
-import { feedRomajiKey } from '../src/tools/kotoba/romaji.ts';
+import { feedRomajiKey, parseDirectInputToKana } from '../src/tools/kotoba/romaji.ts';
 
 test('evaluateGuess handles exact, present, absent, and duplicate kana multiplicity', () => {
   // Solution: あさがお (あ, さ, が, お)
@@ -69,6 +69,29 @@ test('feedRomajiKey converts standard romaji, sokuon, nasal n, and prolonged sou
   assert.deepEqual(typeWord('kantan'), { out: 'かんた', buf: 'n' });
   assert.deepEqual(typeWord('kantann'), { out: 'かんたん', buf: '' });
   assert.deepEqual(typeWord('shashinn'), { out: 'しゃしん', buf: '' });
+});
+
+test('parseDirectInputToKana supports Hiragana, Katakana, Romaji, and mixed IME input', () => {
+  assert.deepEqual(parseDirectInputToKana('あさがお'), {
+    kana: ['あ', 'さ', 'が', 'お'],
+    romajiTail: '',
+  });
+  assert.deepEqual(parseDirectInputToKana('コーヒー'), {
+    kana: ['こ', 'ー', 'ひ', 'ー'],
+    romajiTail: '',
+  });
+  assert.deepEqual(parseDirectInputToKana('ko-hi-'), {
+    kana: ['こ', 'ー', 'ひ', 'ー'],
+    romajiTail: '',
+  });
+  assert.deepEqual(parseDirectInputToKana('がっこう余分'), {
+    kana: ['が', 'っ', 'こ', 'う'],
+    romajiTail: '',
+  });
+  assert.deepEqual(parseDirectInputToKana('kantan'), {
+    kana: ['か', 'ん', 'た'],
+    romajiTail: 'n',
+  });
 });
 
 test('buildKeyboardStatuses retains highest priority status per kana', () => {

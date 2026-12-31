@@ -22,7 +22,7 @@ import {
   katakanaToHiragana,
   VARIANT_KEYBOARD_ROWS,
 } from './kana';
-import { feedRomajiKey } from './romaji';
+import { feedRomajiKey, parseDirectInputToKana } from './romaji';
 import type { KotobaDictionaryPayload, KotobaWord } from './types';
 
 function shuffleIndices(length: number): number[] {
@@ -77,6 +77,7 @@ export function KotobaGameTool() {
   const [guesses, setGuesses] = useState<EvaluatedTile[][]>([]);
   const [currentInput, setCurrentInput] = useState<string[]>([]);
   const [romajiBuffer, setRomajiBuffer] = useState('');
+  const [directText, setDirectText] = useState('');
   const [status, setStatus] = useState<'playing' | 'won' | 'lost'>('playing');
   const [toast, setToast] = useState<string | null>(null);
   const [shakeRow, setShakeRow] = useState(false);
@@ -84,6 +85,8 @@ export function KotobaGameTool() {
   const [confirmRevealOpen, setConfirmRevealOpen] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
+  const isComposingRef = useRef(false);
+  const directInputRef = useRef<HTMLInputElement>(null);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -112,6 +115,7 @@ export function KotobaGameTool() {
       setGuesses([]);
       setCurrentInput([]);
       setRomajiBuffer('');
+      setDirectText('');
       setStatus('playing');
       setConfirmRevealOpen(false);
       setToast(null);
@@ -179,7 +183,9 @@ export function KotobaGameTool() {
 
       setCurrentInput((prev) => {
         if (prev.length >= WORD_LENGTH) return prev;
-        return [...prev, ...chars].slice(0, WORD_LENGTH);
+        const next = [...prev, ...chars].slice(0, WORD_LENGTH);
+        setDirectText(next.join(''));
+        return next;
       });
     },
     [status],
@@ -188,62 +194,123 @@ export function KotobaGameTool() {
   const handleBackspace = useCallback(() => {
     if (status !== 'playing') return;
     if (romajiBuffer.length > 0) {
-      setRomajiBuffer((b) => b.slice(0, -1));
+      const nextBuf = romajiBuffer.slice(0, -1);
+      setRomajiBuffer(nextBuf);
+      setDirectText(currentInput.join('') + nextBuf);
       return;
     }
-    setCurrentInput((prev) => prev.slice(0, -1));
-  }, [status, romajiBuffer]);
+    setCurrentInput((prev) => {
+      const next = prev.slice(0, -1);
+      setDirectText(next.join(''));
+      return next;
+    });
+  }, [status, romajiBuffer, currentInput]);
+
+  const submitCandidate = useCallback(
+    (rawChars: string[], pendingRomaji: string) => {
+      if (status !== 'playing' || !target) return;
+
+      const candidate = [...rawChars];
+      if (pendingRomaji === 'n' && candidate.length < WORD_LENGTH) {
+        candidate.push('ん');
+      }
+
+      if (candidate.length < WORD_LENGTH) {
+        setCurrentInput(candidate);
+        setRomajiBuffer('');
+        setDirectText(candidate.join(''));
+        triggerShake();
+        showToast('请输入完整的 4 个假名');
+        return;
+      }
+
+      const word = candidate.join('');
+      if (!validSet.has(word)) {
+        setCurrentInput(candidate);
+        setRomajiBuffer('');
+        setDirectText(word);
+        triggerShake();
+        showToast(`词库未收录「${word}」`);
+        return;
+      }
+
+      const hardModeViolation = validateHardMode(word, guesses);
+      if (hardModeViolation) {
+        setCurrentInput(candidate);
+        setRomajiBuffer('');
+        setDirectText(word);
+        triggerShake();
+        showToast(hardModeViolation);
+        return;
+      }
+
+      const evaluated = evaluateGuess(word, target.reading);
+      const nextGuesses = [...guesses, evaluated];
+      setGuesses(nextGuesses);
+      setCurrentInput([]);
+      setRomajiBuffer('');
+      setDirectText('');
+
+      if (word === target.reading) {
+        setStatus('won');
+        directInputRef.current?.blur();
+      } else if (nextGuesses.length >= MAX_ATTEMPTS) {
+        setStatus('lost');
+        directInputRef.current?.blur();
+      }
+    },
+    [status, target, validSet, guesses, triggerShake, showToast],
+  );
 
   const handleSubmit = useCallback(() => {
-    if (status !== 'playing' || !target) return;
+    submitCandidate(currentInput, romajiBuffer);
+  }, [submitCandidate, currentInput, romajiBuffer]);
 
-    const candidate = [...currentInput];
-    if (romajiBuffer === 'n' && candidate.length < WORD_LENGTH) {
-      candidate.push('ん');
-      setCurrentInput(candidate);
-      setRomajiBuffer('');
-    } else if (romajiBuffer.length > 0) {
-      setRomajiBuffer('');
+  const syncDirectValue = useCallback((rawValue: string) => {
+    const parsed = parseDirectInputToKana(rawValue, WORD_LENGTH);
+    setCurrentInput(parsed.kana);
+    setRomajiBuffer(parsed.romajiTail);
+    if (parsed.kana.length >= WORD_LENGTH) {
+      setDirectText(parsed.kana.join(''));
+    } else if (parsed.romajiTail === '' && rawValue.trim() !== '') {
+      setDirectText(parsed.kana.join(''));
+    } else {
+      setDirectText(rawValue);
     }
+  }, []);
 
-    if (candidate.length < WORD_LENGTH) {
-      triggerShake();
-      showToast('请输入完整的 4 个假名');
+  const handleDirectChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    if (isComposingRef.current) {
+      setDirectText(val);
       return;
     }
+    syncDirectValue(val);
+  };
 
-    const word = candidate.join('');
-    if (!validSet.has(word)) {
-      triggerShake();
-      showToast(`词库未收录「${word}」`);
-      return;
-    }
+  const handleDirectCompositionStart = () => {
+    isComposingRef.current = true;
+  };
 
-    const hardModeViolation = validateHardMode(word, guesses);
-    if (hardModeViolation) {
-      triggerShake();
-      showToast(hardModeViolation);
-      return;
-    }
+  const handleDirectCompositionEnd = (e: React.CompositionEvent<HTMLInputElement>) => {
+    isComposingRef.current = false;
+    syncDirectValue(e.currentTarget.value);
+  };
 
-    const evaluated = evaluateGuess(word, target.reading);
-    const nextGuesses = [...guesses, evaluated];
-    setGuesses(nextGuesses);
-    setCurrentInput([]);
-    setRomajiBuffer('');
-
-    if (word === target.reading) {
-      setStatus('won');
-    } else if (nextGuesses.length >= MAX_ATTEMPTS) {
-      setStatus('lost');
-    }
-  }, [status, target, currentInput, romajiBuffer, validSet, guesses, triggerShake, showToast]);
+  const handleDirectFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isComposingRef.current) return;
+    const parsed = parseDirectInputToKana(directText, WORD_LENGTH);
+    submitCandidate(parsed.kana, parsed.romajiTail);
+  };
 
   const confirmRevealAnswer = useCallback(() => {
     if (status !== 'playing') return;
     setRomajiBuffer('');
+    setDirectText('');
     setConfirmRevealOpen(false);
     setStatus('lost');
+    directInputRef.current?.blur();
   }, [status]);
 
   // Physical keyboard support (Romaji auto-convert + direct Hiragana/Katakana + Enter/Backspace)
@@ -300,16 +367,18 @@ export function KotobaGameTool() {
             const emittedChars = Array.from(step.emitted);
             const remainingSpace = WORD_LENGTH - currentInput.length;
             if (remainingSpace > 0) {
-              setCurrentInput((prev) => [
-                ...prev,
-                ...emittedChars.slice(0, WORD_LENGTH - prev.length),
-              ]);
-              setRomajiBuffer(
-                currentInput.length + emittedChars.length >= WORD_LENGTH ? '' : step.buffer,
-              );
+              const nextChars = [
+                ...currentInput,
+                ...emittedChars.slice(0, remainingSpace),
+              ];
+              const nextBuf = nextChars.length >= WORD_LENGTH ? '' : step.buffer;
+              setCurrentInput(nextChars);
+              setRomajiBuffer(nextBuf);
+              setDirectText(nextChars.join('') + nextBuf);
             }
           } else {
             setRomajiBuffer(step.buffer);
+            setDirectText(currentInput.join('') + step.buffer);
           }
         }
       }
@@ -531,6 +600,32 @@ export function KotobaGameTool() {
         </div>
       </section>
 
+      {/* Native Mobile / Desktop IME Direct Input Bar */}
+      {status === 'playing' && (
+        <form className="panel kotoba-direct-bar" onSubmit={handleDirectFormSubmit}>
+          <input
+            ref={directInputRef}
+            type="text"
+            className="kotoba-direct-input"
+            value={directText}
+            onChange={handleDirectChange}
+            onCompositionStart={handleDirectCompositionStart}
+            onCompositionEnd={handleDirectCompositionEnd}
+            placeholder="输入 4 个假名（平/片假名或罗马音），或点击下方假名键盘"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            aria-label="输入法直输假名"
+          />
+          <button type="submit" className="btn btn-primary kotoba-direct-submit">
+            <CornerDownLeft size={15} />
+            <span>提交</span>
+          </button>
+        </form>
+      )}
+
       {/* Unified All-Kana Single-Page Keyboard (No Tabs / No Modifier Toggles) */}
       <section className="panel kotoba-kbd-panel" aria-label="全假名键盘">
         <div className="kotoba-kbd-unified">
@@ -554,7 +649,6 @@ export function KotobaGameTool() {
         </div>
 
         <div className="kotoba-kbd-footer">
-          <span className="kotoba-kbd-tip">电脑可直接敲罗马音（长音按 -）</span>
           <div className="kotoba-kbd-actions">
             <button
               type="button"
