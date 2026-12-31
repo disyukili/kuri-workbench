@@ -6,9 +6,11 @@ import { CommandSearch } from './components/CommandSearch';
 import { HomeDashboard } from './tools/HomeDashboard';
 import { RedeemCodesTool } from './tools/codes/RedeemCodesTool';
 import type { RedeemCodesData } from './tools/codes/types';
+import { KotobaGameTool } from './tools/kotoba/KotobaGameTool';
 
 function readRouteFromHash(): string {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  if (raw === 'kotoba') return 'kotoba';
   if (raw === 'mad/codes') return 'mad/codes';
   if (raw === 'majsoul/codes') return 'majsoul/codes';
   return 'home';
@@ -97,11 +99,13 @@ export function App() {
   };
 
   const mobileTitle =
-    route === 'mad/codes'
-      ? 'M.A.D.礼包码'
-      : route === 'majsoul/codes'
-        ? '雀魂礼包码'
-        : '栗宝的工作台';
+    route === 'kotoba'
+      ? '言葉で遊ぼう'
+      : route === 'mad/codes'
+        ? 'M.A.D.礼包码'
+        : route === 'majsoul/codes'
+          ? '雀魂礼包码'
+          : '栗宝的工作台';
 
   return (
     <div className="app-shell">
@@ -138,7 +142,9 @@ export function App() {
         </div>
 
         <main className="page-container">
-          {route === 'mad/codes' ? (
+          {route === 'kotoba' ? (
+            <KotobaGameTool />
+          ) : route === 'mad/codes' ? (
             <RedeemCodesTool
               toolTitle="M.A.D.礼包码"
               scheduleLabel="每日 10:17 自动检查"

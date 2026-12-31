@@ -679,9 +679,9 @@ a:focus:not(:focus-visible),
 
 .page-container {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 36px 34px 68px;
+  padding: 36px 32px 68px;
 }
 
 /* Signature Mint-Lime Divider (inspired by reference screenshot) */
@@ -753,8 +753,9 @@ a:focus:not(:focus-visible),
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 390px));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
 }
 
 /* Layered Card Frame echoing the subtle tilted mint-lime backing card */
@@ -785,11 +786,12 @@ a:focus:not(:focus-visible),
   position: relative;
   z-index: 1;
   width: 100%;
+  height: 100%;
   background: var(--bg-surface);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 22px;
   box-shadow: var(--shadow-md);
   cursor: pointer;
   text-align: left;
@@ -1475,6 +1477,659 @@ a:focus:not(:focus-visible),
   font-variant-numeric: tabular-nums;
 }
 
+/* Kotobade Asobou (言葉で遊ぼう) */
+.kotoba-page {
+  max-width: 1020px;
+}
+
+.kotoba-header {
+  margin-bottom: 10px;
+}
+
+.kotoba-toast-slot {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.kotoba-toast {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-surface-solid);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  animation: toastPop 0.18s ease;
+}
+
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kotoba-result-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(circle at top right, rgba(169, 224, 95, 0.2), transparent 60%),
+    var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.kotoba-result-banner.is-won {
+  border-color: var(--up-border);
+}
+
+.kotoba-result-banner.is-lost {
+  border-color: var(--down-border);
+  background:
+    radial-gradient(circle at top right, var(--down-bg), transparent 60%),
+    var(--bg-surface);
+}
+
+.kotoba-result-banner.is-lost .kotoba-result-badge {
+  color: var(--down-text);
+}
+
+.kotoba-result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kotoba-result-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+
+.kotoba-result-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.kotoba-answer-kana {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.kotoba-answer-kanji {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 1px 9px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.kotoba-result-gloss {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.kotoba-board-panel {
+  padding: 16px 18px 14px;
+  margin-bottom: 14px;
+}
+
+.kotoba-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 26px;
+  justify-items: center;
+}
+
+.kotoba-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.kotoba-row {
+  display: grid;
+  grid-template-columns: 18px repeat(4, 1fr);
+  align-items: center;
+  gap: 7px;
+}
+
+.kotoba-row.is-shaking {
+  animation: rowShake 0.34s ease;
+}
+
+@keyframes rowShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.kotoba-row-num {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.kotoba-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface-solid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.18s ease;
+}
+
+.kotoba-tile.is-empty {
+  background: var(--bg-subtle);
+  border-color: var(--border);
+}
+
+.kotoba-tile.is-cursor {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.kotoba-tile.is-filled {
+  border-color: var(--border-strong);
+  animation: tilePop 0.12s ease;
+}
+
+@keyframes tilePop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kotoba-tile-char {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.kotoba-romaji-draft {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.kotoba-tile.is-correct {
+  background: #158761;
+  border-color: #158761;
+}
+
+.kotoba-tile.is-correct .kotoba-tile-char {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .kotoba-tile.is-correct {
+  background: #1e9e70;
+  border-color: #1e9e70;
+}
+
+.kotoba-tile.is-present {
+  background: #e29e24;
+  border-color: #e29e24;
+}
+
+.kotoba-tile.is-present .kotoba-tile-char {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .kotoba-tile.is-present {
+  background: #c58417;
+  border-color: #c58417;
+}
+
+.kotoba-tile.is-absent {
+  background: #e8efeb;
+  border-color: #d6e2dc;
+}
+
+.kotoba-tile.is-absent .kotoba-tile-char {
+  color: #607a70;
+}
+
+[data-theme='dark'] .kotoba-tile.is-absent {
+  background: #1e2d27;
+  border-color: #2b3f37;
+}
+
+[data-theme='dark'] .kotoba-tile.is-absent .kotoba-tile-char {
+  color: #84a094;
+}
+
+/* Always-on Japanese phonological hint badges */
+.kotoba-hint-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 2px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] .kotoba-hint-badge {
+  background: rgba(11, 22, 18, 0.9);
+}
+
+.hint-close {
+  color: #0e7490;
+}
+
+[data-theme='dark'] .hint-close {
+  color: #38bdf8;
+}
+
+.hint-consonant {
+  color: #117a57;
+}
+
+[data-theme='dark'] .hint-consonant {
+  color: #4ade9a;
+}
+
+.hint-vowel {
+  color: #558b18;
+}
+
+[data-theme='dark'] .hint-vowel {
+  color: #bef264;
+}
+
+.hint-elsewhere {
+  color: #b45309;
+}
+
+[data-theme='dark'] .hint-elsewhere {
+  color: #fbbf24;
+}
+
+.kotoba-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.kotoba-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3.5px;
+}
+
+.legend-dot.is-correct {
+  background: #158761;
+}
+
+.legend-dot.is-present {
+  background: #e29e24;
+}
+
+.legend-sym {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Unified All-Kana Single-Page Keyboard */
+.kotoba-kbd-panel {
+  padding: 16px 18px 16px;
+  margin-bottom: 12px;
+}
+
+.kotoba-kbd-unified {
+  display: grid;
+  grid-template-columns: minmax(0, 10fr) 1px minmax(0, 7fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.kotoba-kbd-divider {
+  background: var(--border);
+  width: 1px;
+  margin: 4px 0;
+}
+
+.kotoba-kbd-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kotoba-kbd-row {
+  display: grid;
+  gap: 6px;
+}
+
+.kotoba-kbd-grid.is-basic-grid .kotoba-kbd-row {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.kotoba-kbd-grid.is-variant-grid .kotoba-kbd-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.kotoba-key {
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: 17.5px;
+  font-weight: 650;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  user-select: none;
+  transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.kotoba-key:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.kotoba-key:active {
+  transform: scale(0.94);
+}
+
+.kotoba-key.is-correct {
+  background: #158761;
+  border-color: #158761;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .kotoba-key.is-correct {
+  background: #1e9e70;
+  border-color: #1e9e70;
+}
+
+.kotoba-key.is-present {
+  background: #e29e24;
+  border-color: #e29e24;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .kotoba-key.is-present {
+  background: #c58417;
+  border-color: #c58417;
+}
+
+.kotoba-key.is-absent {
+  background: #e8efeb;
+  border-color: #d6e2dc;
+  color: #89a097;
+}
+
+[data-theme='dark'] .kotoba-key.is-absent {
+  background: #192621;
+  border-color: #24362f;
+  color: #5b746a;
+}
+
+.kotoba-key-spacer {
+  height: 46px;
+}
+
+.kotoba-kbd-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.kotoba-kbd-tip {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.kotoba-kbd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.kotoba-action-key {
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+  transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.kotoba-action-key:hover {
+  border-color: var(--border-strong);
+}
+
+.kotoba-action-key:active {
+  transform: scale(0.96);
+}
+
+.kotoba-action-key.is-enter {
+  background: linear-gradient(135deg, #13845e 0%, #1ba172 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .kotoba-action-key.is-enter {
+  background: linear-gradient(135deg, #27b983 0%, #5fd483 100%);
+  color: #072017;
+}
+
+/* Confirm Reveal Modal */
+.kotoba-confirm-modal {
+  max-width: 380px;
+}
+
+.kotoba-confirm-body {
+  padding: 18px 20px 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.kotoba-confirm-body p {
+  margin: 0 0 18px;
+}
+
+.kotoba-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Help Modal */
+.kotoba-help-modal {
+  max-width: 500px;
+}
+
+.kotoba-help-body {
+  padding: 16px 20px 20px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.kotoba-help-body p {
+  margin: 0 0 12px;
+}
+
+.kotoba-help-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 12.5px;
+}
+
+.kotoba-help-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.kotoba-help-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kotoba-mini-tile {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kotoba-mini-tile.is-correct {
+  background: #158761;
+  color: #ffffff;
+}
+
+.kotoba-mini-tile.is-present {
+  background: #e29e24;
+  color: #ffffff;
+}
+
+.kotoba-mini-tile.is-absent {
+  background: #e8efeb;
+  color: #607a70;
+}
+
+[data-theme='dark'] .kotoba-mini-tile.is-absent {
+  background: #1e2d27;
+  color: #84a094;
+}
+
+.kotoba-mini-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kotoba-help-tip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.kotoba-help-credit {
+  margin-bottom: 0 !important;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
 /* Lightbox */
 .lightbox-overlay {
   position: fixed;
@@ -1630,7 +2285,18 @@ a:focus:not(:focus-visible),
 /* Responsive */
 @media (max-width: 960px) {
   .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kotoba-kbd-unified {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .kotoba-kbd-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0;
   }
 
   .sumika-mascot-corner {
@@ -1640,6 +2306,10 @@ a:focus:not(:focus-visible),
 }
 
 @media (max-width: 768px) {
+  .tool-grid {
+    grid-template-columns: 1fr;
+  }
+
   .mobile-header {
     display: flex;
   }
@@ -1677,5 +2347,95 @@ a:focus:not(:focus-visible),
 
   .hero-title {
     font-size: 26px;
+  }
+
+  .kotoba-board-panel {
+    padding: 12px 10px;
+  }
+
+  .kotoba-board {
+    gap: 10px 12px;
+  }
+
+  .kotoba-row {
+    grid-template-columns: 14px repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .kotoba-tile {
+    border-radius: 8px;
+  }
+
+  .kotoba-tile-char {
+    font-size: 16px;
+  }
+
+  .kotoba-hint-badge {
+    top: 1px;
+    right: 1px;
+    min-width: 13px;
+    height: 13px;
+    font-size: 9px;
+    line-height: 13px;
+  }
+
+  .kotoba-kbd-panel {
+    padding: 12px 8px 14px;
+  }
+
+  .kotoba-kbd-row {
+    gap: 4px;
+  }
+
+  .kotoba-key {
+    height: 42px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .kotoba-key-spacer {
+    height: 42px;
+  }
+
+  .kotoba-kbd-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 8px;
+  }
+
+  .kotoba-action-key {
+    height: 42px;
+    padding: 0 12px;
+    font-size: 13.5px;
+    border-radius: 9px;
+  }
+
+  .kotoba-kbd-tip {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .kotoba-board {
+    grid-template-columns: 1fr;
+    max-height: 292px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .kotoba-col {
+    max-width: 260px;
+  }
+
+  .kotoba-tile-char {
+    font-size: 19px;
+  }
+
+  .kotoba-hint-badge {
+    min-width: 15px;
+    height: 15px;
+    font-size: 10px;
+    line-height: 15px;
   }
 }

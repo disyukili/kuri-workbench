@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "sync:mad": "node scripts/sync-mad-codes.mjs",
     "sync:majsoul": "node scripts/sync-majsoul-codes.mjs",
-    "test:scripts": "node --test scripts/mad-welfare.test.mjs scripts/majsoul-parser.test.mjs"
+    "test:scripts": "node --experimental-strip-types --test scripts/mad-welfare.test.mjs scripts/majsoul-parser.test.mjs scripts/kotoba-engine.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

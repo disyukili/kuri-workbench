@@ -1,4 +1,4 @@
-import { ArrowRight, Gift, Sparkles } from 'lucide-react';
+import { ArrowRight, Gift, Grid2x2, Sparkles } from 'lucide-react';
 import { TOOL_REGISTRY } from '../registry/tools';
 import { SumikaMascot } from '../components/SumikaMascot';
 import { isCodeActive, type RedeemCodesData } from './codes/types';
@@ -51,6 +51,30 @@ export function HomeDashboard({ madData, majsoulData, onNavigate }: HomeDashboar
       <section aria-label="全部工具">
         <div className="tool-grid">
           {TOOL_REGISTRY.map((tool) => {
+            if (tool.id === 'kotoba') {
+              return (
+                <div key={tool.id} className="tool-card-frame">
+                  <button
+                    type="button"
+                    className="tool-card tool-card-featured"
+                    onClick={() => onNavigate(tool.id)}
+                  >
+                    <div className="tool-card-top">
+                      <div className="tool-card-icon">
+                        <Grid2x2 size={20} />
+                      </div>
+                      <ArrowRight size={17} style={{ color: 'var(--accent)' }} />
+                    </div>
+
+                    <div>
+                      <h2 className="tool-card-title">{tool.name}</h2>
+                      <p className="tool-card-desc">4假名猜词</p>
+                    </div>
+                  </button>
+                </div>
+              );
+            }
+
             const dataset = dataMap[tool.id] ?? null;
             const summary = summarizeCodes(dataset, nowMs);
             const recentTag = summary.latest?.title || summary.latest?.code || null;

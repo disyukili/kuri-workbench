@@ -1,4 +1,4 @@
-import { Gift, Home, Moon, Search, Sparkles, Sun, Wrench } from 'lucide-react';
+import { Gift, Grid2x2, Home, Moon, Search, Sparkles, Sun, Wrench } from 'lucide-react';
 import { TOOL_REGISTRY, type ToolDefinition } from '../registry/tools';
 import { SumikaMascot } from './SumikaMascot';
 
@@ -13,6 +13,7 @@ interface SidebarProps {
 }
 
 function renderToolIcon(icon: ToolDefinition['icon']) {
+  if (icon === 'kotoba') return <Grid2x2 size={16} />;
   if (icon === 'gift') return <Gift size={16} />;
   return <Wrench size={16} />;
 }

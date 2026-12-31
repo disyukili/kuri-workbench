@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Gift, Home, Search, Wrench } from 'lucide-react';
+import { Gift, Grid2x2, Home, Search, Wrench } from 'lucide-react';
 import { TOOL_REGISTRY } from '../registry/tools';
 
 interface CommandSearchProps {
@@ -66,7 +66,7 @@ export function CommandSearch({ open, onClose, onNavigate }: CommandSearchProps)
           <input
             ref={inputRef}
             className="modal-search-input"
-            placeholder="输入工具名称或关键词，例如：M.A.D.、雀魂、礼包码"
+            placeholder="输入工具名称或关键词，例如：言葉で遊ぼう、雀魂、M.A.D."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -88,6 +88,8 @@ export function CommandSearch({ open, onClose, onNavigate }: CommandSearchProps)
               >
                 {item.icon === 'home' ? (
                   <Home size={16} />
+                ) : item.icon === 'kotoba' ? (
+                  <Grid2x2 size={16} />
                 ) : item.icon === 'gift' ? (
                   <Gift size={16} />
                 ) : (
